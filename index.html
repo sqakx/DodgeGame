@@ -3,59 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neon Dodger - Boss Slayer Edition</title>
-  <!-- ===================================================================== -->
-  <!-- SECTION 1: STYLES (LAYOUT, HUD, CANVAS & POPUPS)                      -->
-  <!-- ===================================================================== -->
+  <title>Neon Dodger - Flamewall Edition</title>
   <style>
     body {
       margin: 0; height: 100vh; overflow: hidden; user-select: none;
-      background: #0d0d15; color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #080406; color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background-image: radial-gradient(circle at 50% 85%, rgba(255, 68, 0, 0.14), transparent 65%);
     }
-    p { color: #8888aa; font-size: 14px; margin-top: 10px; }
-    .cyan { color: #00f3ff; } .pink { color: #ff0055; } .purple { color: #c84bff; }
-    .orange { color: #ff6a00; } .green { color: #00ff88; }
+    p { color: #b88c8c; font-size: 14px; margin-top: 10px; }
+    .cyan { color: #ffae00; text-shadow: 0 0 8px rgba(255, 174, 0, 0.4); }
+    .pink { color: #ff2a4b; text-shadow: 0 0 8px rgba(255, 42, 75, 0.4); }
+    .purple { color: #ff6a00; text-shadow: 0 0 8px rgba(255, 106, 0, 0.4); }
+    .orange { color: #ff6a00; } .green { color: #ffd000; text-shadow: 0 0 8px rgba(255, 208, 0, 0.4); }
 
     .ui { display: flex; justify-content: space-between; width: 400px; margin-bottom: 10px; font-size: 16px; font-weight: bold; letter-spacing: 1px; }
     .game-wrapper { position: relative; width: 404px; height: 554px; }
-    canvas { display: block; background: #13131f; border: 2px solid #00f3ff; border-radius: 8px; }
-    canvas.boss-mode { border-color: #c84bff; }
+    canvas {
+      display: block; background: #0d0508; border: 2px solid #ff5500; border-radius: 8px;
+      box-shadow: 0 0 28px rgba(255, 68, 0, 0.25), inset 0 0 20px rgba(255, 30, 0, 0.15);
+    }
+    canvas.boss-mode {
+      border-color: #ff1e42;
+      box-shadow: 0 0 36px rgba(255, 30, 66, 0.45), inset 0 0 28px rgba(255, 30, 66, 0.25);
+    }
 
     .popup-overlay {
-      position: absolute; inset: 2px; background: rgba(13, 13, 21, 0.91); border-radius: 6px;
+      position: absolute; inset: 2px; background: rgba(12, 4, 7, 0.92); border-radius: 6px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; z-index: 10; padding: 20px; backdrop-filter: blur(3px);
+      text-align: center; z-index: 10; padding: 20px; backdrop-filter: blur(4px);
     }
     .popup-overlay.hidden { display: none; }
-    .popup-title { font-size: 32px; font-weight: 800; letter-spacing: 2px; margin: 0 0 6px; text-shadow: 0 0 14px rgba(0, 243, 255, 0.5); }
-    .popup-sub { color: #aaaacc; font-size: 13px; margin: 0 0 14px; line-height: 1.45; }
+    .popup-title { font-size: 32px; font-weight: 800; letter-spacing: 2px; margin: 0 0 6px; text-shadow: 0 0 18px rgba(255, 110, 0, 0.65); }
+    .popup-sub { color: #d4b0b0; font-size: 13px; margin: 0 0 14px; line-height: 1.45; }
 
     .rules-box {
-      background: rgba(25, 25, 42, 0.85); border: 1px solid rgba(0, 243, 255, 0.3);
+      background: rgba(28, 10, 14, 0.88); border: 1px solid rgba(255, 106, 0, 0.4);
       border-radius: 6px; padding: 12px 14px; margin-bottom: 18px;
-      text-align: left; width: 320px; font-size: 12px; color: #d0d0e6;
+      text-align: left; width: 320px; font-size: 12px; color: #f0d8d8;
+      box-shadow: inset 0 0 14px rgba(255, 50, 0, 0.15);
     }
-    .rules-box h4 { margin: 0 0 8px; color: #00f3ff; font-size: 12px; letter-spacing: 1px; text-align: center; }
+    .rules-box h4 { margin: 0 0 8px; color: #ffae00; font-size: 12px; letter-spacing: 1px; text-align: center; }
     .rules-box ul { margin: 0; padding-left: 16px; line-height: 1.55; }
     .rules-box li { margin-bottom: 4px; }
 
     .popup-btn {
       padding: 12px 36px; font-size: 17px; font-weight: bold; letter-spacing: 1.5px;
-      color: #0d0d15; background: #00f3ff; border: none; border-radius: 6px;
-      cursor: pointer; box-shadow: 0 0 18px rgba(0, 243, 255, 0.45); transition: 0.12s;
+      color: #0d0406; background: linear-gradient(180deg, #ffd000, #ff6a00); border: none; border-radius: 6px;
+      cursor: pointer; box-shadow: 0 0 22px rgba(255, 106, 0, 0.55); transition: 0.12s;
     }
-    .popup-btn:hover { background: #66f8ff; transform: scale(1.05); }
-    .popup-btn.retry { background: #ff0055; color: #fff; box-shadow: 0 0 18px rgba(255, 0, 85, 0.5); }
-    .popup-btn.retry:hover { background: #ff3377; }
-    .popup-btn.win { background: #00ff88; color: #0d0d15; box-shadow: 0 0 18px rgba(0, 255, 136, 0.5); }
-    .popup-btn.win:hover { background: #55ffad; }
+    .popup-btn:hover { background: linear-gradient(180deg, #ffe666, #ff8822); transform: scale(1.05); }
+    .popup-btn.retry { background: linear-gradient(180deg, #ff3355, #b80022); color: #fff; box-shadow: 0 0 22px rgba(255, 30, 66, 0.55); }
+    .popup-btn.retry:hover { background: linear-gradient(180deg, #ff5577, #d60028); }
+    .popup-btn.win { background: linear-gradient(180deg, #fff099, #ffae00); color: #0d0406; box-shadow: 0 0 22px rgba(255, 174, 0, 0.55); }
+    .popup-btn.win:hover { background: linear-gradient(180deg, #fff7cc, #ffc933); }
   </style>
 </head>
 <body>
-  <!-- ===================================================================== -->
-  <!-- SECTION 2: HTML MARKUP, CANVAS & POPUP OVERLAYS                       -->
-  <!-- ===================================================================== -->
   <div class="ui">
     <div>SCORE: <span id="score" class="cyan">0</span></div>
     <div>WAVE: <span id="wave" class="purple">1</span></div>
@@ -67,16 +71,16 @@
 
     <div id="startPopup" class="popup-overlay">
       <div class="popup-title cyan">NEON DODGER</div>
-      <div class="popup-sub">Survive the waves and destroy the Neon Warden!</div>
+      <div class="popup-sub">Survive the infernal waves and destroy the Neon Warden!</div>
       <div class="rules-box">
         <h4>GAME RULES</h4>
         <ul>
-          <li>Move with <b>A / D</b> or <b>Left / Right Arrows</b>. Avoid wall spikes!</li>
-          <li><b>Boss Fight:</b> Appears every <b>100 pts</b> for <b>50 pts</b> (1 pt / 0.5s).</li>
+          <li>Move with <b>A / D</b> or <b>J / L</b>. Avoid wall spikes!</li>
+          <li><b>Boss Fight:</b> Appears every <b>100 pts</b> for <b>100 pts</b> (1 pt / 0.25s).</li>
           <li>Collect <b class="orange">[ATK]</b> orbs (max 2 per wave). They auto-fire at the end of a boss fight!</li>
           <li>The boss has <b class="pink">10 HP</b> (persists between fights). Deal 10 hits to win!</li>
-          <li>Press <b>SPACE</b>, <b>W</b>, or <b>Up Arrow</b> to use queued utility items (stacks time).</li>
-          <li>Press <b>E</b> or <b>/</b> anytime to pause & view rules.</li>
+          <li>Press <b>SPACE</b>, <b>W</b>, or <b>I</b> to use queued utility items (stacks time).</li>
+          <li>Press <b>E</b> or <b>U</b> anytime to pause & view rules.</li>
         </ul>
       </div>
       <button id="playBtn" class="popup-btn">PLAY</button>
@@ -96,7 +100,7 @@
     </div>
   </div>
 
-  <p>A / D to move &nbsp;•&nbsp; SPACE / W / ↑ to use item &nbsp;•&nbsp; E or / to Pause</p>
+  <p>A / D or J / L to move &nbsp;•&nbsp; SPACE / W / I to use item &nbsp;•&nbsp; E or U to Pause</p>
   <script>
     // =======================================================================
     // SECTION 3: CONSTANTS, GAME STATE & OFFSCREEN HELPERS
@@ -104,14 +108,14 @@
     const $ = id => document.getElementById(id);
     const canvas = $('gameCanvas'), ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     const W = canvas.width, H = canvas.height, LOCKED_Y = H - 62, BASE_RADIUS = 12, TILE_H = 6000;
-    const MAX_INV = 3, NORMAL_PTS = 100, BOSS_PTS = 50, BOSS_MAX_HP = 10;
+    const MAX_INV = 3, NORMAL_PTS = 100, BOSS_PTS = 100, BOSS_MAX_HP = 10;
 
     const CONFIG = { playerSpeed: 6.4, baseSpeed: 3.0, speedVar: 2.4, spawnRate: 0.055, ramp: 0.0005, minSz: 16, maxSz: 38 };
     const UTILITIES = [
-      { id: 'shield', label: 'S',  color: '#00f3ff', dur: 0 },
-      { id: 'slow',   label: 'T',  color: '#c84bff', dur: 360 },
-      { id: 'shrink', label: 'M',  color: '#00ff88', dur: 420 },
-      { id: 'double', label: '2X', color: '#ffd700', dur: 480 }
+      { id: 'shield', label: 'S',  color: '#ffae00', dur: 0 },
+      { id: 'slow',   label: 'T',  color: '#ff2a4b', dur: 360 },
+      { id: 'shrink', label: 'M',  color: '#fff099', dur: 420 },
+      { id: 'double', label: '2X', color: '#ffd000', dur: 480 }
     ];
     const ATK_ITEM = { id: 'atk', label: 'ATK', color: '#ff6a00' };
 
@@ -127,14 +131,16 @@
     const keys = Object.create(null);
     const buffs = { shield: false, slow: 0, shrink: 0, double: 0 };
     const spikes = { base: 10, bonus: 16, max: 34, left: 0, right: 0, zone: 72 };
-    const player = { x: W / 2, y: LOCKED_Y, radius: BASE_RADIUS, speed: CONFIG.playerSpeed, color: '#00f3ff' };
+    const player = { x: W / 2, y: LOCKED_Y, radius: BASE_RADIUS, speed: CONFIG.playerSpeed, color: '#ffae00' };
 
-    const rain = Array.from({ length: 65 }, (_, i) => ({
-      x: Math.random() * (W + 80) - 40, y: Math.random() * H,
-      len: Math.random() * 14 + 8, vy: Math.random() * 6 + 7, a: Math.random() * 0.16 + 0.05, cyan: i % 3 === 0
+    const embers = Array.from({ length: 78 }, (_, i) => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 2.1 + 0.7, vy: -(Math.random() * 2.4 + 1.1),
+      drift: Math.random() * 0.8 + 0.3, phase: Math.random() * Math.PI * 2,
+      a: Math.random() * 0.55 + 0.25, gold: i % 3 === 0
     }));
     const traffic = Array.from({ length: 8 }, (_, i) => ({
-      x: Math.random() * W, y: 45 + i * 56, vx: (i % 2 ? -1 : 1) * (0.35 + Math.random() * 0.55), s: 0.7 + (i % 3) * 0.25
+      x: Math.random() * W, y: 45 + i * 56, vx: (i % 2 ? -1 : 1) * (0.4 + Math.random() * 0.65), s: 0.75 + (i % 3) * 0.25
     }));
 
     const makeCanvas = (w, h, alpha = true) => {
@@ -143,69 +149,83 @@
     };
     const [bgCanvas, bgCtx] = makeCanvas(W, H, false);
     // =======================================================================
-    // SECTION 4: PRE-RENDERED 500-FLOOR CYBER-METROPOLIS SKYLINE
+    // SECTION 4: PRE-RENDERED FLAMEWALL INFERNAL CITADEL & MAGMA SKYLINE
     // =======================================================================
     const [skyLayer, skyCtx] = makeCanvas(W, H, false);
     const skyGrad = skyCtx.createLinearGradient(0, 0, 0, H);
-    [[0, '#04040a'], [0.4, '#0b091a'], [0.8, '#150d29'], [1, '#211138']].forEach(([s, c]) => skyGrad.addColorStop(s, c));
+    [[0, '#050103'], [0.35, '#120308'], [0.72, '#29070d'], [0.92, '#4f0e0a'], [1, '#7a1c08']].forEach(([s, c]) => skyGrad.addColorStop(s, c));
     skyCtx.fillStyle = skyGrad; skyCtx.fillRect(0, 0, W, H);
 
-    [[W * 0.25, H * 0.35, 220, '0,243,255,0.08'], [W * 0.78, H * 0.65, 240, '255,0,85,0.11']].forEach(([x, y, r, col]) => {
+    [[W * 0.5, H * 0.88, 280, '255, 85, 0, 0.28'], [W * 0.22, H * 0.32, 210, '255, 25, 55, 0.14'], [W * 0.8, H * 0.55, 230, '255, 140, 0, 0.15']].forEach(([x, y, r, col]) => {
       const g = skyCtx.createRadialGradient(x, y, 5, x, y, r);
       g.addColorStop(0, `rgba(${col})`); g.addColorStop(1, 'rgba(0,0,0,0)');
       skyCtx.fillStyle = g; skyCtx.fillRect(0, 0, W, H);
     });
 
+    skyCtx.strokeStyle = 'rgba(255, 70, 20, 0.06)'; skyCtx.lineWidth = 1;
+    for (let gx = -H; gx < W + H; gx += 36) {
+      skyCtx.beginPath(); skyCtx.moveTo(gx, 0); skyCtx.lineTo(gx + H * 0.6, H); skyCtx.stroke();
+      skyCtx.beginPath(); skyCtx.moveTo(gx + H * 0.6, 0); skyCtx.lineTo(gx, H); skyCtx.stroke();
+    }
+
     function buildTowerLayer(cols, isFg) {
       const [layer, lCtx] = makeCanvas(W, TILE_H);
       cols.forEach(([x, w, gapTop, accent], cIdx) => {
-        const h = TILE_H - gapTop, splitX = x + Math.floor(w * 0.68);
+        const h = TILE_H - gapTop, splitX = x + Math.floor(w * 0.66);
         if (!isFg) {
           const g = lCtx.createLinearGradient(x, 0, x + w, 0);
-          g.addColorStop(0, '#0c0b1a'); g.addColorStop(0.7, '#090814'); g.addColorStop(1, '#131029');
+          g.addColorStop(0, '#14060a'); g.addColorStop(0.7, '#0d0306'); g.addColorStop(1, '#21090e');
           lCtx.fillStyle = g; lCtx.fillRect(x, gapTop, w, h);
-          lCtx.fillStyle = '#181530'; lCtx.fillRect(splitX - 1, gapTop - 55, 2, 55);
-          lCtx.fillStyle = 'rgba(255,0,85,0.45)'; lCtx.beginPath(); lCtx.arc(splitX, gapTop - 56, 2.5, 0, Math.PI * 2); lCtx.fill();
+
+          lCtx.fillStyle = '#1c080d';
+          lCtx.fillRect(x + 6, gapTop - 16, w - 12, 16);
+          lCtx.fillRect(splitX - 1.5, gapTop - 64, 3, 48);
+          lCtx.fillStyle = 'rgba(255, 110, 0, 0.65)';
+          lCtx.beginPath(); lCtx.arc(splitX, gapTop - 66, 3, 0, Math.PI * 2); lCtx.fill();
           return;
         }
 
         const lit = lCtx.createLinearGradient(x, 0, splitX, 0);
-        lit.addColorStop(0, '#18162e'); lit.addColorStop(1, '#100e21');
+        lit.addColorStop(0, '#240b11'); lit.addColorStop(1, '#16060a');
         lCtx.fillStyle = lit; lCtx.fillRect(x, gapTop, splitX - x, h);
 
         const shd = lCtx.createLinearGradient(splitX, 0, x + w, 0);
-        shd.addColorStop(0, '#080712'); shd.addColorStop(1, '#0d0b1c');
+        shd.addColorStop(0, '#0a0204'); shd.addColorStop(1, '#140508');
         lCtx.fillStyle = shd; lCtx.fillRect(splitX, gapTop, x + w - splitX, h);
 
-        lCtx.fillStyle = 'rgba(0,0,0,0.45)';
-        for (let mx = x + 6; mx < splitX; mx += 8) lCtx.fillRect(mx, gapTop, 1, h);
+        lCtx.fillStyle = 'rgba(0,0,0,0.55)';
+        for (let mx = x + 6; mx < splitX; mx += 8) lCtx.fillRect(mx, gapTop, 1.5, h);
 
-        lCtx.strokeStyle = accent; lCtx.globalAlpha = 0.55; lCtx.lineWidth = 1.2;
-        lCtx.beginPath(); lCtx.moveTo(x, gapTop); lCtx.lineTo(splitX, gapTop); lCtx.lineTo(x + w, gapTop + 4);
+        lCtx.strokeStyle = accent; lCtx.globalAlpha = 0.72; lCtx.lineWidth = 1.4;
+        lCtx.beginPath(); lCtx.moveTo(x, gapTop); lCtx.lineTo(splitX, gapTop); lCtx.lineTo(x + w, gapTop + 5);
         lCtx.moveTo(splitX, gapTop); lCtx.lineTo(splitX, TILE_H); lCtx.stroke(); lCtx.globalAlpha = 1;
 
-        lCtx.fillStyle = '#0b0a17'; lCtx.fillRect(x + 4, gapTop - 10, w - 8, 10);
-        lCtx.fillStyle = accent; lCtx.fillRect(splitX - 1, gapTop - 46, 2, 36);
-        lCtx.beginPath(); lCtx.arc(splitX, gapTop - 47, 2.2, 0, Math.PI * 2); lCtx.fill();
+        lCtx.fillStyle = '#120407'; lCtx.fillRect(x + 4, gapTop - 12, w - 8, 12);
+        lCtx.fillStyle = accent; lCtx.fillRect(splitX - 1.5, gapTop - 52, 3, 40);
+        lCtx.beginPath(); lCtx.arc(splitX, gapTop - 54, 2.8, 0, Math.PI * 2); lCtx.fill();
 
-        for (let wy = gapTop + 12; wy < TILE_H - 12; wy += 10) {
-          if ((wy - gapTop) % 450 < 20) {
-            lCtx.fillStyle = accent === '#00f3ff' ? 'rgba(0,243,255,0.22)' : 'rgba(255,0,85,0.22)';
-            lCtx.fillRect(x + 2, wy, splitX - x - 4, 5);
+        const conduitX = x + Math.floor((splitX - x) * 0.45);
+        lCtx.fillStyle = accent === '#ffae00' ? 'rgba(255, 174, 0, 0.22)' : 'rgba(255, 42, 75, 0.22)';
+        lCtx.fillRect(conduitX, gapTop + 14, 2.5, h - 14);
+
+        for (let wy = gapTop + 14; wy < TILE_H - 14; wy += 11) {
+          if ((wy - gapTop) % 420 < 22) {
+            lCtx.fillStyle = accent === '#ffae00' ? 'rgba(255, 174, 0, 0.34)' : 'rgba(255, 42, 75, 0.34)';
+            lCtx.fillRect(x + 2, wy, splitX - x - 4, 6);
             continue;
           }
           for (let wx = x + 4; wx < splitX - 6; wx += 8) {
             const f = (Math.sin(wx * 12.9898 + wy * 78.233 + cIdx) * 43758.5453) % 1;
             const frac = f < 0 ? f + 1 : f;
-            if (frac > 0.48) {
-              const b = frac > 0.88 ? 0.34 : 0.14;
-              lCtx.fillStyle = frac > 0.82 ? `rgba(255,0,85,${b})` : (frac > 0.65 ? `rgba(200,75,255,${b})` : `rgba(0,243,255,${b})`);
+            if (frac > 0.5) {
+              const b = frac > 0.88 ? 0.46 : 0.2;
+              lCtx.fillStyle = frac > 0.82 ? `rgba(255, 210, 60, ${b})` : (frac > 0.65 ? `rgba(255, 90, 0, ${b})` : `rgba(255, 30, 66, ${b})`);
               lCtx.fillRect(wx, wy, 5, 4);
             }
           }
           for (let wx = splitX + 3; wx < x + w - 4; wx += 6) {
             const f = (Math.sin(wx * 19.13 + wy * 41.7 + cIdx) * 19283.43) % 1;
-            if ((f < 0 ? f + 1 : f) > 0.68) { lCtx.fillStyle = 'rgba(0,243,255,0.11)'; lCtx.fillRect(wx, wy, 3, 4); }
+            if ((f < 0 ? f + 1 : f) > 0.7) { lCtx.fillStyle = 'rgba(255, 90, 0, 0.16)'; lCtx.fillRect(wx, wy, 3, 4); }
           }
         }
       });
@@ -213,23 +233,26 @@
     }
 
     const backLayer = buildTowerLayer([[6, 52, 260], [52, 48, 110], [96, 62, 390], [154, 50, 70], [202, 58, 310], [258, 48, 175], [304, 88, 290]], false);
-    const frontLayer = buildTowerLayer([[14, 58, 480, '#00f3ff'], [78, 50, 160, '#ff0055'], [134, 66, 610, '#c84bff'], [206, 54, 240, '#00f3ff'], [266, 60, 430, '#ff0055'], [332, 62, 130, '#c84bff']], true);
+    const frontLayer = buildTowerLayer([[14, 58, 480, '#ffae00'], [78, 50, 160, '#ff2a4b'], [134, 66, 610, '#ff6a00'], [206, 54, 240, '#ffae00'], [266, 60, 430, '#ff2a4b'], [332, 62, 130, '#ff6a00']], true);
 
-    const mistGrad = bgCtx.createLinearGradient(0, H - 180, 0, H);
-    mistGrad.addColorStop(0, 'rgba(13,13,21,0)'); mistGrad.addColorStop(0.65, 'rgba(13,13,21,0.65)'); mistGrad.addColorStop(1, 'rgba(13,13,21,0.96)');
+    const mistGrad = bgCtx.createLinearGradient(0, H - 190, 0, H);
+    mistGrad.addColorStop(0, 'rgba(13, 5, 8, 0)');
+    mistGrad.addColorStop(0.55, 'rgba(42, 8, 6, 0.62)');
+    mistGrad.addColorStop(0.88, 'rgba(120, 22, 5, 0.85)');
+    mistGrad.addColorStop(1, 'rgba(255, 85, 0, 0.42)');
     let backScrollY = TILE_H * 0.45, frontScrollY = TILE_H * 0.45;
 
     function renderSkyline(dt) {
       backScrollY = (backScrollY + 0.35 * dt) % TILE_H;
       frontScrollY = (frontScrollY + 0.85 * dt) % TILE_H;
       bgCtx.drawImage(skyLayer, 0, 0);
-      [[backLayer, backScrollY, 0.34], [frontLayer, frontScrollY, 0.48]].forEach(([layer, sy, op]) => {
+      [[backLayer, backScrollY, 0.42], [frontLayer, frontScrollY, 0.58]].forEach(([layer, sy, op]) => {
         bgCtx.globalAlpha = op;
         const srcY = TILE_H - sy;
         if (srcY + H <= TILE_H) bgCtx.drawImage(layer, 0, srcY, W, H, 0, 0, W, H);
         else { const h1 = TILE_H - srcY; bgCtx.drawImage(layer, 0, srcY, W, h1, 0, 0, W, h1); bgCtx.drawImage(layer, 0, 0, W, H - h1, 0, h1, W, H - h1); }
       });
-      bgCtx.globalAlpha = 1; bgCtx.fillStyle = mistGrad; bgCtx.fillRect(0, H - 180, W, 180);
+      bgCtx.globalAlpha = 1; bgCtx.fillStyle = mistGrad; bgCtx.fillRect(0, H - 190, W, 190);
     }
     // =======================================================================
     // SECTION 5: INPUTS, SPAWNERS, COLLISIONS & RESET LOGIC
@@ -253,11 +276,11 @@
     window.onkeydown = e => {
       const k = e.key.toLowerCase();
       keys[k] = true;
-      if (['arrowleft', 'arrowright', 'arrowup', ' ', '/'].includes(k)) e.preventDefault();
-      if ((k === 'e' || k === '/') && gameStarted && !gameOver && !gameWon) {
+      if (k === ' ') e.preventDefault();
+      if ((k === 'e' || k === 'u') && gameStarted && !gameOver && !gameWon) {
         if (isPaused) { isPaused = false; resumeTimer = 120; lastTime = performance.now(); }
         else { isPaused = true; resumeTimer = 0; }
-      } else if ((k === ' ' || k === 'w' || k === 'arrowup') && !e.repeat && gameStarted && !gameOver && !gameWon && !isPaused && resumeTimer <= 0) {
+      } else if ((k === ' ' || k === 'w' || k === 'i') && !e.repeat && gameStarted && !gameOver && !gameWon && !isPaused && resumeTimer <= 0) {
         useNextPowerUp();
       } else if ((k === ' ' || k === 'enter') && !e.repeat && (!gameStarted || gameOver || gameWon)) {
         startNewRun();
@@ -297,7 +320,7 @@
         x: Math.random() * (W - sz), y: -sz, width: sz, height: sz,
         vx: Math.random() < drift ? (Math.random() - 0.5) * (3.2 + wave * 0.3) : 0,
         speed: (Math.random() * CONFIG.speedVar + CONFIG.baseSpeed) * speedMult * (1 + (wave - 1) * 0.14),
-        color: wave & 1 ? '#ff0055' : '#ffa500'
+        color: wave & 1 ? '#ff2a4b' : '#ff8c00'
       });
     }
 
@@ -318,7 +341,7 @@
     }
 
     function boom(x, y, color, count = 20) {
-      if (particles.length + count > 85) particles.length = Math.max(0, 85 - count);
+      if (particles.length + count > 95) particles.length = Math.max(0, 95 - count);
       for (let i = 0; i < count; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 8.5, vy: (Math.random() - 0.5) * 8.5, a: 1, color });
     }
 
@@ -332,19 +355,19 @@
 
     function triggerHit() {
       if (buffs.shield) {
-        buffs.shield = false; boom(player.x, player.y, '#00f3ff', 24);
+        buffs.shield = false; boom(player.x, player.y, '#ffae00', 24);
         spikes.left = spikes.right = 0;
         enemies = enemies.filter(e => e.y < H - 190);
         bossBullets = bossBullets.filter(b => b.y < H - 190);
       } else {
         gameOver = true; shakeTimer = 18; shakeMag = 7.5;
-        boom(player.x, player.y, player.color, 30);
+        boom(player.x, player.y, '#ff6a00', 34);
         $('finalStats').innerHTML = `FINAL SCORE: <span class="cyan">${score}</span> &nbsp;•&nbsp; WAVE: <span class="purple">${wave}</span>`;
         $('gameOverPopup').classList.remove('hidden');
       }
     }
     // =======================================================================
-    // SECTION 6: FRAME PHYSICS, MISSILES, ESCALATING BOSS AI & ATMOSPHERE
+    // SECTION 6: FRAME PHYSICS — SCORING, PLAYER, DROPS, MISSILES & ENEMIES
     // =======================================================================
     function update(dt) {
       if (!gameStarted || gameOver || gameWon || isPaused) return;
@@ -356,12 +379,11 @@
       if (bossFlash > 0) bossFlash = Math.max(0, bossFlash - dt);
       if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
 
-      // Time-Based Scoring (1 point per 0.5s = 30 frames; boss phase lasts 50 points)
       const inBossCombat = bossActive && !bossFiring && !bossRetreating && boss && boss.y >= boss.targetY && !enemies.length;
       if (!bossActive || inBossCombat) {
         scoreTimer += dt;
-        while (scoreTimer >= 30) {
-          scoreTimer -= 30;
+        while (scoreTimer >= 15) {
+          scoreTimer -= 15;
           if (!bossActive || score < bossEndScore) addPts(1);
         }
       }
@@ -373,17 +395,15 @@
       player.radius = buffs.shrink > 0 ? BASE_RADIUS * 0.55 : BASE_RADIUS;
       const tScale = buffs.slow > 0 ? 0.5 : 1.0;
 
-      // Player Movement & Slipstream Trail
-      const dx = ((keys['d'] || keys['arrowright']) ? 1 : 0) - ((keys['a'] || keys['arrowleft']) ? 1 : 0);
+      const dx = ((keys['d'] || keys['l']) ? 1 : 0) - ((keys['a'] || keys['j']) ? 1 : 0);
       player.x = Math.max(player.radius, Math.min(W - player.radius, player.x + dx * player.speed * dt));
       if (!trail.length || Math.abs(player.x - trail[trail.length - 1].x) > 1.2) {
-        trail.push({ x: player.x, y: player.y, a: 0.42 });
+        trail.push({ x: player.x, y: player.y, a: 0.45 });
         if (trail.length > 8) trail.shift();
       }
       trail.forEach(t => t.a -= 0.048 * dt);
       trail = trail.filter(t => t.a > 0);
 
-      // Wall Spikes
       const activeBase = spikes.base + spikes.bonus * bossTrans, activeZone = spikes.zone + spikes.bonus * bossTrans;
       spikes.left = player.x <= activeZone ? Math.min(spikes.max, spikes.left + 0.35 * dt) : Math.max(0, spikes.left - 0.6 * dt);
       spikes.right = player.x >= W - activeZone ? Math.min(spikes.max, spikes.right + 0.35 * dt) : Math.max(0, spikes.right - 0.6 * dt);
@@ -391,21 +411,19 @@
         triggerHit(); if (gameOver) return;
       }
 
-      // Power-Ups
-      const wantAtk = !bossActive && atkSpawned < 2 && (nextBossScore - score) <= 45;
+      const wantAtk = !bossActive && atkSpawned < 2 && (nextBossScore - score) <= 90;
       if (Math.random() < (wantAtk ? 0.008 : 0.0022) * dt && powerUps.length < 2) spawnPowerUp();
       powerUps = powerUps.filter(p => {
         p.y += p.vy * dt;
         if (Math.hypot(player.x - p.x, player.y - p.y) <= player.radius + p.radius) {
           if (p.type.id === 'atk') { atkCount++; boom(p.x, p.y, '#ff6a00', 16); }
           else if (inventory.length < MAX_INV) { inventory.push(p.type); boom(p.x, p.y, p.type.color, 14); }
-          else { addPts(5); boom(p.x, p.y, '#ffffff', 10); }
+          else { addPts(5); boom(p.x, p.y, '#ffd000', 10); }
           return false;
         }
         return p.y <= H + 25;
       });
 
-      // Player Homing ATK Missiles
       missiles = missiles.filter(m => {
         if (!boss) { m.y -= 9.5 * dt; return m.y > -30; }
         const tx = boss.x + boss.width * 0.5, ty = boss.y + boss.height * 0.5;
@@ -415,7 +433,7 @@
           bossHp = Math.max(0, bossHp - 1); bossFlash = 10; shakeTimer = 11; shakeMag = 5;
           boom(m.x, m.y, '#ff6a00', 22); addPts(10);
           if (bossHp <= 0) {
-            boom(tx, ty, '#00ff88', 45); boom(tx - 30, ty, '#00f3ff', 30); boom(tx + 30, ty, '#ff0055', 30);
+            boom(tx, ty, '#ffd000', 45); boom(tx - 30, ty, '#ff6a00', 30); boom(tx + 30, ty, '#ff2a4b', 30);
             gameWon = true;
             $('winStats').innerHTML = `FINAL SCORE: <span class="cyan">${score}</span> &nbsp;•&nbsp; WAVE: <span class="purple">${wave}</span>`;
             $('winPopup').classList.remove('hidden');
@@ -426,7 +444,6 @@
       });
       if (gameWon) return;
 
-      // Enemies & Boss Trigger
       if (!bossActive && score >= nextBossScore) spawnBoss();
       if (!bossActive) {
         speedMult += CONFIG.ramp * dt;
@@ -440,8 +457,9 @@
         if (checkHit(player, e)) { triggerHit(); if (gameOver) return; }
         else if (e.y > H) enemies.splice(i, 1);
       }
-
-      // Escalating Boss AI, Sweeping Laser Beam, Auto-Fire & Retreat
+      // =====================================================================
+      // SECTION 7: ESCALATING NEON WARDEN BOSS AI & AMBIENT EMBERS
+      // =====================================================================
       if (bossActive && boss) {
         if (bossBanner > 0) bossBanner -= dt;
         if (bossFiring) {
@@ -457,7 +475,7 @@
           }
         } else if (bossRetreating) {
           boss.beam = 0; boss.y -= 2.2 * dt;
-          if (Math.random() < 0.35 * dt) boom(boss.x + Math.random() * boss.width, boss.y + Math.random() * boss.height, '#c84bff', 8);
+          if (Math.random() < 0.35 * dt) boom(boss.x + Math.random() * boss.width, boss.y + Math.random() * boss.height, '#ff6a00', 8);
           if (boss.y < -120) { bossActive = bossRetreating = false; boss = null; }
         } else if (boss.y < boss.targetY) {
           boss.y += Math.max(0.8, (boss.targetY - boss.y) * 0.045) * dt;
@@ -471,7 +489,6 @@
           const railCd = Math.max(24, 40 - (wave - 1) * 4), spreadCd = Math.max(85, 125 - (wave - 1) * 10);
           const shotSpd = Math.min(6.4, 4.7 + (wave - 1) * 0.35);
 
-          // 1. Twin Rotary Rail-Cannons (Double-tap on Wave 3+)
           if (curr > prev && (curr % railCd === 0 || (wave >= 3 && curr % railCd === 8))) {
             [-38, 38].forEach(g => {
               const a = Math.atan2(player.y - cy, player.x - (cx + g));
@@ -479,13 +496,11 @@
             });
           }
 
-          // 2. Escalating Plasma Orb Spread (5 -> 7 -> 9 orbs)
           if (curr > prev && curr % spreadCd === 0) {
             const count = wave === 1 ? 5 : (wave === 2 ? 7 : 9), half = (count - 1) * 0.5, orbVy = Math.min(5.2, 3.9 + (wave - 1) * 0.3);
             for (let s = 0; s < count; s++) bossBullets.push({ x: cx - 6, y: cy, width: 12, height: 12, vx: (s - half) * (wave >= 3 ? 0.85 : 1.05), vy: orbVy, isOrb: true });
           }
 
-          // 3. Wingtip Interceptor Lashes (Wave 3+)
           if (wave >= 3 && curr > prev && curr % 95 === 0) {
             [-92, 92].forEach(wx => {
               const a = Math.atan2(player.y - (boss.y + 48), player.x - (cx + wx));
@@ -493,7 +508,6 @@
             });
           }
 
-          // 4. Sweeping Central Plasma Laser Beam (Wave 2+)
           if (wave >= 2) {
             const beamCycle = Math.max(210, 290 - (wave - 2) * 20);
             if (!boss.beam && curr > prev && curr % beamCycle === 60) boss.beam = 95;
@@ -510,18 +524,21 @@
         }
       }
 
-      // Boss Projectiles & Ambient Rain/Traffic
       for (let i = bossBullets.length - 1; i >= 0; i--) {
         const b = bossBullets[i];
         b.x += b.vx * dt * tScale; b.y += b.vy * dt * tScale;
         if (checkHit(player, b)) { triggerHit(); if (gameOver) return; }
         else if (b.y > H || b.x < -20 || b.x > W + 20) bossBullets.splice(i, 1);
       }
-      rain.forEach(r => { r.y += r.vy * tScale * dt; r.x -= 1.4 * tScale * dt; if (r.y > H) { r.y = -20; r.x = Math.random() * (W + 80) - 40; } });
+      embers.forEach(em => {
+        em.y += em.vy * tScale * dt;
+        em.x += Math.sin(pulseTick * 0.7 + em.phase) * em.drift * tScale * dt;
+        if (em.y < -10) { em.y = H + 10; em.x = Math.random() * W; }
+      });
       traffic.forEach(t => { t.x += t.vx * tScale * dt; if (t.vx > 0 && t.x > W + 30) t.x = -30; else if (t.vx < 0 && t.x < -30) t.x = W + 30; });
     }
     // =======================================================================
-    // SECTION 7: RENDERER — PLAYER JET, CYBER-MINES, HEX-PODS & ORDNANCE
+    // SECTION 8: RENDERER — PLAYER JET, MAGMA BLOCKS, HEX-PODS & ORDNANCE
     // =======================================================================
     function drawPoly(pts, fill, stroke, lw = 1.5) {
       ctx.beginPath();
@@ -544,210 +561,208 @@
       ctx.save();
       if (shakeTimer > 0) ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
 
-      ctx.globalAlpha = 0.48; ctx.drawImage(bgCanvas, 0, 0); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.78; ctx.drawImage(bgCanvas, 0, 0); ctx.globalAlpha = 1;
 
-      // Locked Track Line
-      ctx.strokeStyle = bossActive && !bossRetreating ? 'rgba(200, 75, 255, 0.25)' : 'rgba(0, 243, 255, 0.18)';
+      ctx.strokeStyle = bossActive && !bossRetreating ? 'rgba(255, 42, 75, 0.35)' : 'rgba(255, 174, 0, 0.25)';
       ctx.lineWidth = 1; ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.moveTo(0, LOCKED_Y); ctx.lineTo(W, LOCKED_Y); ctx.stroke(); ctx.setLineDash([]);
 
-      // 1. Player Micro-Interceptor Jet & Hex-Shield
+      // 1. Player Micro-Interceptor Jet & Solar-Amber Hex-Shield
       if (!gameOver) {
-        const r = player.radius, flame = 8 + Math.sin(pulseTick * 6) * 4;
-        const dir = ((keys['d'] || keys['arrowright']) ? 1 : 0) - ((keys['a'] || keys['arrowleft']) ? 1 : 0);
+        const r = player.radius, flame = 9 + Math.sin(pulseTick * 6) * 4.5;
+        const dir = ((keys['d'] || keys['l']) ? 1 : 0) - ((keys['a'] || keys['j']) ? 1 : 0);
 
         ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(dir * 0.14);
         [-r * 0.42, r * 0.42].forEach(tx => {
-          drawPoly([[tx - 3, r * 0.85], [tx, r * 0.85 + flame + 4], [tx + 3, r * 0.85]], 'rgba(0, 243, 255, 0.45)');
-          drawPoly([[tx - 1.5, r * 0.85], [tx, r * 0.85 + flame * 0.6], [tx + 1.5, r * 0.85]], '#ffffff');
+          drawPoly([[tx - 3.5, r * 0.85], [tx, r * 0.85 + flame + 5], [tx + 3.5, r * 0.85]], 'rgba(255, 106, 0, 0.55)');
+          drawPoly([[tx - 1.6, r * 0.85], [tx, r * 0.85 + flame * 0.65], [tx + 1.6, r * 0.85]], '#fff3b0');
         });
-        drawPoly([[0, -r * 1.35], [r * 1.45, r * 0.85], [r * 0.55, r * 0.65], [0, r * 0.95], [-r * 0.55, r * 0.65], [-r * 1.45, r * 0.85]], '#1b1930', '#00f3ff');
-        rect(-r * 1.15, -r * 0.15, 2, r * 0.7, '#ff0055'); rect(r * 1.15 - 2, -r * 0.15, 2, r * 0.7, '#ff0055');
-        drawPoly([[0, -r * 1.25], [r * 0.48, r * 0.5], [0, r * 0.8], [-r * 0.48, r * 0.5]], '#2d2a4a');
-        ctx.fillStyle = '#00f3ff'; ctx.beginPath(); ctx.ellipse(0, -r * 0.25, r * 0.24, r * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+        drawPoly([[0, -r * 1.35], [r * 1.45, r * 0.85], [r * 0.55, r * 0.65], [0, r * 0.95], [-r * 0.55, r * 0.65], [-r * 1.45, r * 0.85]], '#210b10', '#ffae00');
+        rect(-r * 1.15, -r * 0.15, 2, r * 0.7, '#ff2a4b'); rect(r * 1.15 - 2, -r * 0.15, 2, r * 0.7, '#ff2a4b');
+        drawPoly([[0, -r * 1.25], [r * 0.48, r * 0.5], [0, r * 0.8], [-r * 0.48, r * 0.5]], '#3d141c');
+        ctx.fillStyle = '#ffae00'; ctx.beginPath(); ctx.ellipse(0, -r * 0.25, r * 0.24, r * 0.48, 0, 0, Math.PI * 2); ctx.fill();
         rect(-1, -r * 0.5, 1.5, r * 0.35, '#ffffff');
         ctx.restore();
 
         if (buffs.shield) {
-          drawPoly(Array.from({ length: 6 }, (_, s) => {
+          const hexPts = Array.from({ length: 6 }, (_, s) => {
             const a = pulseTick * 0.5 + (s * Math.PI) / 3;
             return [player.x + Math.cos(a) * (r + 9), player.y + Math.sin(a) * (r + 9)];
-          }), null, '#00f3ff', 2);
+          });
+          drawPoly(hexPts, 'rgba(255, 174, 0, 0.14)', '#ffae00', 2.2);
+          drawPoly(hexPts.map(([hx, hy]) => [player.x + (hx - player.x) * 0.84, player.y + (hy - player.y) * 0.84]), null, 'rgba(255, 240, 153, 0.55)', 1);
         }
       }
 
-      // 2. Armored Mechanical Cyber-Mines
+      // 2. Flamewall Obsidian-Forged Hazard Blocks
       enemies.forEach(e => {
         const cx = e.x + e.width * 0.5, cy = e.y + e.height * 0.5, cs = Math.min(6, e.width * 0.24);
-        rect(e.x, e.y, e.width, e.height, '#181629');
+        const bg = ctx.createLinearGradient(e.x, e.y, e.x + e.width, e.y + e.height);
+        bg.addColorStop(0, '#2b090f'); bg.addColorStop(0.5, '#170407'); bg.addColorStop(1, '#330c09');
+        rect(e.x, e.y, e.width, e.height, bg);
         rect(e.x + 1, e.y + 1, e.width - 2, e.height - 2, null, e.color, 1.8);
-        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1;
+        rect(e.x + 3.5, e.y + 3.5, e.width - 7, e.height - 7, null, 'rgba(255, 210, 80, 0.28)', 1);
+
+        ctx.strokeStyle = 'rgba(255, 110, 0, 0.32)'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(e.x + 3, e.y + 3); ctx.lineTo(e.x + e.width - 3, e.y + e.height - 3);
         ctx.moveTo(e.x + e.width - 3, e.y + 3); ctx.lineTo(e.x + 3, e.y + e.height - 3); ctx.stroke();
 
         [[0, 0, cs, 2.5], [0, 0, 2.5, cs], [e.width - cs, 0, cs, 2.5], [e.width - 2.5, 0, 2.5, cs],
          [0, e.height - 2.5, cs, 2.5], [0, e.height - cs, 2.5, cs], [e.width - cs, e.height - 2.5, cs, 2.5], [e.width - 2.5, e.height - cs, 2.5, cs]]
-          .forEach(([ox, oy, w, h]) => rect(e.x + ox, e.y + oy, w, h, e.color));
-        rect(cx - 3, cy - 3, 6, 6, e.color);
-        rect(cx - 1.5, cy - 1.5, 3, 3, '#ffffff');
+          .forEach(([ox, oy, w, h]) => rect(e.x + ox, e.y + oy, w, h, '#ffd000'));
+        rect(cx - 3.5, cy - 3.5, 7, 7, e.color);
+        rect(cx - 1.5, cy - 1.5, 3, 3, '#fff7cc');
       });
 
-      // 3. Tactical Hex-Pod Supply Drops
+      // 3. Tactical Hex-Pod Supply Drops, Homing Warheads & Boss Projectiles
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       powerUps.forEach(p => {
-        drawPoly(Array.from({ length: 6 }, (_, h) => {
+        const podPts = Array.from({ length: 6 }, (_, h) => {
           const a = pulseTick * 0.6 + (h * Math.PI) / 3;
           return [p.x + Math.cos(a) * p.radius, p.y + Math.sin(a) * p.radius];
-        }), '#13131f', p.type.color, 2.2);
+        });
+        drawPoly(podPts, '#1c060a', p.type.color, 2.2);
         ctx.fillStyle = p.type.color;
         ctx.font = p.type.id === 'atk' ? 'bold 8.5px sans-serif' : 'bold 11px sans-serif';
         ctx.fillText(p.type.label, p.x, p.y + 1);
       });
       ctx.textBaseline = 'alphabetic';
 
-      // 4. Player Homing ATK Warheads & Boss Projectiles
       missiles.forEach(m => {
-        rect(m.x - 2, m.y + 4, 4, 12, 'rgba(255, 106, 0, 0.35)');
-        drawPoly([[m.x, m.y - 9], [m.x + 5, m.y + 5], [m.x - 5, m.y + 5]], '#2d2a4a', '#ff6a00', 1.5);
+        rect(m.x - 2.5, m.y + 4, 5, 14, 'rgba(255, 106, 0, 0.45)');
+        drawPoly([[m.x, m.y - 9], [m.x + 5, m.y + 5], [m.x - 5, m.y + 5]], '#2e0d12', '#ffae00', 1.5);
         rect(m.x - 1, m.y - 4, 2, 6, '#ffffff');
       });
 
       bossBullets.forEach(b => {
         if (b.isOrb) {
           const ox = b.x + b.width * 0.5, oy = b.y + b.height * 0.5, r = b.width * 0.5;
-          [['rgba(0,243,255,0.25)', r + 2], ['#00f3ff', r], ['#ffffff', r * 0.45]].forEach(([col, rad]) => circ(ox, oy, rad, col));
+          [['rgba(255, 106, 0, 0.35)', r + 2.5], ['#ff6a00', r], ['#fff3b0', r * 0.48]].forEach(([col, rad]) => circ(ox, oy, rad, col));
         } else {
-          drawPoly([[b.x + b.width * 0.5, b.y + b.height + 3], [b.x + b.width, b.y + 4], [b.x + b.width * 0.5, b.y - 3], [b.x, b.y + 4]], '#ff0055');
-          rect(b.x + b.width * 0.5 - 1.5, b.y + 2, 3, b.height - 4, '#ffffff');
+          drawPoly([[b.x + b.width * 0.5, b.y + b.height + 3], [b.x + b.width, b.y + 4], [b.x + b.width * 0.5, b.y - 3], [b.x, b.y + 4]], '#ff2a4b');
+          rect(b.x + b.width * 0.5 - 1.5, b.y + 2, 3, b.height - 4, '#ffe680');
         }
       });
       // =====================================================================
-      // SECTION 8: RENDERER — PHOTOREALISTIC MECHANICAL WARSHIP BOSS
+      // SECTION 9: RENDERER — NEON WARDEN INFERNAL DREADNOUGHT BOSS
       // =====================================================================
       if (bossActive && boss) {
         const cx = boss.x + boss.width * 0.5, cy = boss.y + boss.height * 0.5;
-        const pulse = Math.sin(pulseTick) * 2.2, flicker = 12 + Math.sin(pulseTick * 5.2) * 5;
+        const pulse = Math.sin(pulseTick) * 2.2, flicker = 13 + Math.sin(pulseTick * 5.2) * 5;
         const flash = bossFlash > 0;
 
-        // Sweeping Central Plasma Beam (Telegraph & Active Firing)
         if (boss.beam > 0 && !bossRetreating && !bossFiring) {
           const isFiring = boss.beam <= 50, beamW = 14 + Math.min(6, (wave - 2) * 2);
           if (!isFiring) {
             const warnAlpha = 0.25 + Math.sin(pulseTick * 8) * 0.2;
-            ctx.strokeStyle = `rgba(255, 0, 85, ${warnAlpha + 0.3})`;
+            ctx.strokeStyle = `rgba(255, 42, 75, ${warnAlpha + 0.35})`;
             ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
             ctx.beginPath(); ctx.moveTo(cx, cy + 12); ctx.lineTo(cx, H); ctx.stroke(); ctx.setLineDash([]);
-            rect(cx - beamW * 0.5, cy + 12, beamW, H - cy, `rgba(255, 0, 85, ${warnAlpha * 0.35})`);
+            rect(cx - beamW * 0.5, cy + 12, beamW, H - cy, `rgba(255, 85, 0, ${warnAlpha * 0.38})`);
           } else {
             const bp = Math.sin(pulseTick * 10) * 2.5;
-            rect(cx - beamW * 0.85 - bp, cy + 12, beamW * 1.7 + bp * 2, H - cy, 'rgba(255, 0, 85, 0.35)');
-            rect(cx - beamW * 0.45, cy + 12, beamW * 0.9, H - cy, '#00f3ff');
-            rect(cx - beamW * 0.2, cy + 12, beamW * 0.4, H - cy, '#ffffff');
-            circ(cx, LOCKED_Y, beamW * 0.9 + bp, 'rgba(0, 243, 255, 0.6)');
+            rect(cx - beamW * 0.85 - bp, cy + 12, beamW * 1.7 + bp * 2, H - cy, 'rgba(255, 42, 75, 0.42)');
+            rect(cx - beamW * 0.45, cy + 12, beamW * 0.9, H - cy, '#ff8c00');
+            rect(cx - beamW * 0.2, cy + 12, beamW * 0.4, H - cy, '#fff7cc');
+            circ(cx, LOCKED_Y, beamW * 0.9 + bp, 'rgba(255, 174, 0, 0.65)');
           }
         }
 
-        // Quad Afterburner Turbines
         [-42, -22, 22, 42].forEach((tx, idx) => {
           const outer = idx === 0 || idx === 3, fl = (outer ? flicker * 0.78 : flicker) + 4, nw = outer ? 7 : 9;
           const pg = ctx.createLinearGradient(0, boss.y + 4, 0, boss.y - fl - 6);
-          pg.addColorStop(0, 'rgba(0,243,255,0.75)'); pg.addColorStop(0.5, 'rgba(200,75,255,0.35)'); pg.addColorStop(1, 'rgba(0,243,255,0)');
+          pg.addColorStop(0, 'rgba(255, 174, 0, 0.85)'); pg.addColorStop(0.5, 'rgba(255, 42, 75, 0.45)'); pg.addColorStop(1, 'rgba(255, 0, 0, 0)');
           drawPoly([[cx + tx - nw * 0.65, boss.y + 4], [cx + tx, boss.y - fl - 6], [cx + tx + nw * 0.65, boss.y + 4]], pg);
-          drawPoly([[cx + tx - nw * 0.3, boss.y + 4], [cx + tx, boss.y - fl * 0.55], [cx + tx + nw * 0.3, boss.y + 4]], '#ffffff');
-          rect(cx + tx - nw * 0.5, boss.y - 2, nw, 7, '#181826', '#5a5a7a', 1.2);
+          drawPoly([[cx + tx - nw * 0.3, boss.y + 4], [cx + tx, boss.y - fl * 0.55], [cx + tx + nw * 0.3, boss.y + 4]], '#fff7cc');
+          rect(cx + tx - nw * 0.5, boss.y - 2, nw, 7, '#1c080c', '#8c3b2b', 1.2);
         });
 
-        // Articulated Wing Booms & Hydraulic Pistons
         [-1, 1].forEach(d => {
           const rx = cx + d * 48, tx = cx + d * 92;
-          ctx.strokeStyle = '#8e8ea8'; ctx.lineWidth = 3;
+          ctx.strokeStyle = '#a86454'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(cx + d * 42, boss.y + 18); ctx.lineTo(cx + d * 74, boss.y + 32); ctx.stroke();
-          ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#ffae00'; ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.moveTo(cx + d * 46, boss.y + 20); ctx.lineTo(cx + d * 70, boss.y + 30); ctx.stroke();
 
           const wg = ctx.createLinearGradient(rx, boss.y + 10, tx, boss.y + 48);
-          wg.addColorStop(0, flash ? '#ffffff' : '#2a2842'); wg.addColorStop(0.5, flash ? '#ff6a00' : '#181629'); wg.addColorStop(1, '#0c0b17');
-          drawPoly([[rx, boss.y + 12], [tx, boss.y + 28], [tx - d * 6, boss.y + 52], [cx + d * 56, boss.y + 46]], wg, '#6c6894');
+          wg.addColorStop(0, flash ? '#ffffff' : '#381117'); wg.addColorStop(0.5, flash ? '#ffae00' : '#21080c'); wg.addColorStop(1, '#120306');
+          drawPoly([[rx, boss.y + 12], [tx, boss.y + 28], [tx - d * 6, boss.y + 52], [cx + d * 56, boss.y + 46]], wg, '#a84432');
 
-          rect(tx - (d > 0 ? 3 : 0), boss.y + 28, 3, 22, '#ff0055');
-          circ(tx, boss.y + 51, 2, '#ffffff');
-          for (let v = 0; v < 3; v++) rect(cx + d * (60 + v * 7) - 2, boss.y + 26 + v * 3, 4, 10, '#090812');
+          rect(tx - (d > 0 ? 3 : 0), boss.y + 28, 3, 22, '#ff2a4b');
+          circ(tx, boss.y + 51, 2, '#fff3b0');
+          for (let v = 0; v < 3; v++) rect(cx + d * (60 + v * 7) - 2, boss.y + 26 + v * 3, 4, 10, '#0d0204');
         });
 
-        // Main Dreadnought Hull & Armor Sub-Plates
         const hg = ctx.createLinearGradient(boss.x, boss.y - 8, boss.x, boss.y + boss.height + 6);
-        hg.addColorStop(0, flash ? '#ffffff' : '#363254'); hg.addColorStop(0.35, flash ? '#ff6a00' : '#221f38');
-        hg.addColorStop(0.85, '#131124'); hg.addColorStop(1, '#090814');
+        hg.addColorStop(0, flash ? '#ffffff' : '#4a151d'); hg.addColorStop(0.35, flash ? '#ffae00' : '#2e0b11');
+        hg.addColorStop(0.85, '#190509'); hg.addColorStop(1, '#0d0204');
 
         drawPoly([
           [cx - 32, boss.y - 6], [cx + 32, boss.y - 6], [boss.x + boss.width - 6, boss.y + 10],
           [boss.x + boss.width + 8, boss.y + 34], [boss.x + boss.width - 16, boss.y + boss.height],
           [cx + 24, boss.y + boss.height - 5], [cx, boss.y + boss.height + 8], [cx - 24, boss.y + boss.height - 5],
           [boss.x + 16, boss.y + boss.height], [boss.x - 8, boss.y + 34], [boss.x + 6, boss.y + 10]
-        ], hg, '#7b75a8', 2);
+        ], hg, '#c4523b', 2);
 
-        drawPoly([[cx - 24, boss.y + 2], [cx + 24, boss.y + 2], [cx + 38, boss.y + 28], [cx, boss.y + 46], [cx - 38, boss.y + 28]], '#141226', '#090812');
+        drawPoly([[cx - 24, boss.y + 2], [cx + 24, boss.y + 2], [cx + 38, boss.y + 28], [cx, boss.y + 46], [cx - 38, boss.y + 28]], '#1c060a', '#0d0204');
 
-        ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#ffae00'; ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(cx - 18, cy + 4); ctx.lineTo(cx - 38, cy + 12); ctx.lineTo(cx - 38, boss.y + boss.height - 8);
         ctx.moveTo(cx + 18, cy + 4); ctx.lineTo(cx + 38, cy + 12); ctx.lineTo(cx + 38, boss.y + boss.height - 8);
         ctx.stroke();
 
-        [[-26, 6], [26, 6], [-48, 18], [48, 18], [-52, 34], [52, 34], [-28, 42], [28, 42]].forEach(([rx, ry]) => rect(cx + rx - 1, boss.y + ry, 2, 2, '#8b86b8'));
+        [[-26, 6], [26, 6], [-48, 18], [48, 18], [-52, 34], [52, 34], [-28, 42], [28, 42]].forEach(([rx, ry]) => rect(cx + rx - 1, boss.y + ry, 2, 2, '#ffae00'));
 
-        // Twin Rotary Rail-Cannons
         [-38, 38].forEach(gx => {
-          rect(cx + gx - 8, boss.y + boss.height - 12, 16, 10, '#24213b', '#6c6894');
-          rect(cx + gx - 5, boss.y + boss.height - 2, 4, 11, '#12111f'); rect(cx + gx + 1, boss.y + boss.height - 2, 4, 11, '#12111f');
-          rect(cx + gx - 4, boss.y + boss.height + 6, 2, 4, '#ff0055'); rect(cx + gx + 2, boss.y + boss.height + 6, 2, 4, '#ff0055');
-          rect(cx + gx - 3.5, boss.y + boss.height + 8, 1, 2, '#ffffff'); rect(cx + gx + 2.5, boss.y + boss.height + 8, 1, 2, '#ffffff');
+          rect(cx + gx - 8, boss.y + boss.height - 12, 16, 10, '#300c12', '#a84432');
+          rect(cx + gx - 5, boss.y + boss.height - 2, 4, 11, '#170407'); rect(cx + gx + 1, boss.y + boss.height - 2, 4, 11, '#170407');
+          rect(cx + gx - 4, boss.y + boss.height + 6, 2, 4, '#ff2a4b'); rect(cx + gx + 2, boss.y + boss.height + 6, 2, 4, '#ff2a4b');
+          rect(cx + gx - 3.5, boss.y + boss.height + 8, 1, 2, '#fff7cc'); rect(cx + gx + 2.5, boss.y + boss.height + 8, 1, 2, '#fff7cc');
         });
 
-        // Turbine Core & Rotating Blades
-        circ(cx, cy + 2, 21, '#0a0914', '#5a5582', 2.5);
+        circ(cx, cy + 2, 21, '#120306', '#8c3b2b', 2.5);
         ctx.save(); ctx.translate(cx, cy + 2); ctx.rotate(pulseTick * 0.9);
-        ctx.strokeStyle = '#3c385c'; ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#5c1c1c'; ctx.lineWidth = 2.2;
         for (let b = 0; b < 6; b++) {
           const a = (b * Math.PI) / 3;
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 19, Math.sin(a) * 19); ctx.stroke();
         }
         ctx.restore();
-        [['rgba(0,243,255,0.3)', 13 + pulse * 0.7], ['#00f3ff', 9.5 + pulse * 0.4], ['#ffffff', 4.5]].forEach(([col, rad]) => circ(cx, cy + 2, rad, col));
+        [['rgba(255, 106, 0, 0.38)', 13 + pulse * 0.7], ['#ff6a00', 9.5 + pulse * 0.4], ['#fff7cc', 4.5]].forEach(([col, rad]) => circ(cx, cy + 2, rad, col));
 
-        // Orbiting Interceptor Drones
         for (let d = 0; d < 3; d++) {
           const a = pulseTick * 0.75 + (d * Math.PI * 2) / 3;
           const ox = cx + Math.cos(a) * 90, oy = cy + Math.sin(a) * 16;
-          ctx.strokeStyle = 'rgba(0,243,255,0.18)'; ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(255, 174, 0, 0.24)'; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(cx, cy + 2); ctx.lineTo(ox, oy); ctx.stroke();
-          drawPoly([[ox, oy - 7], [ox + 7, oy], [ox, oy + 7], [ox - 7, oy]], '#1e1c33', '#00f3ff');
-          rect(ox - 1.5, oy - 1.5, 3, 3, '#ff0055');
+          drawPoly([[ox, oy - 7], [ox + 7, oy], [ox, oy + 7], [ox - 7, oy]], '#290a0f', '#ffae00');
+          rect(ox - 1.5, oy - 1.5, 3, 3, '#ff2a4b');
         }
 
-        // Boss Fight Health Bar (Only visible during active boss combat)
         if (!bossRetreating && boss.y >= boss.targetY - 2) {
           const barW = 260, barX = 70, barY = 18, segGap = 2, segW = (barW - segGap * (BOSS_MAX_HP - 1)) / BOSS_MAX_HP;
-          rect(barX - 4, barY - 14, barW + 8, 31, 'rgba(13, 13, 21, 0.85)');
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+          rect(barX - 4, barY - 14, barW + 8, 31, 'rgba(16, 5, 8, 0.88)', 'rgba(255, 106, 0, 0.35)', 1);
+          ctx.fillStyle = '#fff3d6'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(`NEON WARDEN (MK-${wave})  •  ${bossHp} / ${BOSS_MAX_HP} HP`, W * 0.5, barY - 4);
-          for (let i = 0; i < BOSS_MAX_HP; i++) rect(barX + i * (segW + segGap), barY, segW, 8, i < bossHp ? (flash ? '#ffffff' : '#ff0055') : '#1e1230');
-          if (!bossFiring) rect(barX, barY + 11, barW * (Math.max(0, bossEndScore - score) / BOSS_PTS), 3, '#c84bff');
+          for (let i = 0; i < BOSS_MAX_HP; i++) rect(barX + i * (segW + segGap), barY, segW, 8, i < bossHp ? (flash ? '#ffffff' : '#ff2a4b') : '#290a10');
+          if (!bossFiring) rect(barX, barY + 11, barW * (Math.max(0, bossEndScore - score) / BOSS_PTS), 3, '#ffae00');
         }
 
         if (bossBanner > 0) {
           ctx.globalAlpha = Math.min(1, bossBanner / 35);
-          ctx.fillStyle = '#ff0055'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffae00'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(`WAVE ${wave} BOSS INCOMING!`, W / 2, H / 2);
           ctx.globalAlpha = 1;
         }
       }
       // =====================================================================
-      // SECTION 9: RENDERER — SPIKES, PARTICLES, HUD & ATMOSPHERE FX
+      // SECTION 10: SPIKES, HUD, HELLFIRE FX, PAUSE MENU & MAIN GAME LOOP
       // =====================================================================
       const activeBase = spikes.base + spikes.bonus * bossTrans;
       const lReach = activeBase + spikes.left, rReach = activeBase + spikes.right;
-      ctx.fillStyle = bossTrans > 0.5 ? '#c84bff' : '#ff0055';
+
+      ctx.fillStyle = bossTrans > 0.5 ? '#ff2a4b' : '#ff5500';
       ctx.beginPath();
       for (let y = 0; y < H; y += 22) {
         ctx.moveTo(0, y); ctx.lineTo(lReach, y + 11); ctx.lineTo(0, y + 22);
@@ -755,7 +770,14 @@
       }
       ctx.fill();
 
-      // Explosion Particles
+      ctx.fillStyle = '#ffd000';
+      ctx.beginPath();
+      for (let y = 0; y < H; y += 22) {
+        ctx.moveTo(0, y + 4); ctx.lineTo(lReach * 0.58, y + 11); ctx.lineTo(0, y + 18);
+        ctx.moveTo(W, y + 4); ctx.lineTo(W - rReach * 0.58, y + 11); ctx.lineTo(W, y + 18);
+      }
+      ctx.fill();
+
       particles = particles.filter(p => {
         p.x += p.vx; p.y += p.vy; p.a -= 0.026;
         if (p.a > 0) { ctx.globalAlpha = p.a; rect(p.x, p.y, 4, 4, p.color); return true; }
@@ -763,22 +785,20 @@
       });
       ctx.globalAlpha = 1;
 
-      // Active Buff Badges
       let bx = 48;
       ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left';
-      if (buffs.shield) { ctx.fillStyle = '#00f3ff'; ctx.fillText('[SHIELD]', bx, LOCKED_Y - 18); bx += 56; }
-      [['slow', '#c84bff', 'SLOW', 70], ['shrink', '#00ff88', 'MINI', 66], ['double', '#ffd700', '2X', 50]].forEach(([k, c, lbl, step]) => {
+      if (buffs.shield) { ctx.fillStyle = '#ffae00'; ctx.fillText('[SHIELD]', bx, LOCKED_Y - 18); bx += 56; }
+      [['slow', '#ff2a4b', 'SLOW', 70], ['shrink', '#fff099', 'MINI', 66], ['double', '#ffd000', '2X', 50]].forEach(([k, c, lbl, step]) => {
         if (buffs[k] > 0) { ctx.fillStyle = c; ctx.fillText(`${lbl} ${(buffs[k] / 60).toFixed(1)}s`, bx, LOCKED_Y - 18); bx += step; }
       });
 
-      // 3-Slot Utility Inventory & ATK Counter
       const slotSize = 26, slotGap = 8, totalInvW = MAX_INV * slotSize + (MAX_INV - 1) * slotGap;
       const startSlotX = (W - totalInvW) * 0.5, slotY = H - 34;
 
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (let s = 0; s < MAX_INV; s++) {
         const sx = startSlotX + s * (slotSize + slotGap), item = inventory[s];
-        rect(sx, slotY, slotSize, slotSize, 'rgba(13, 13, 21, 0.9)', item ? item.color : 'rgba(136, 136, 170, 0.35)', s === 0 && item ? 2.5 : 1.5);
+        rect(sx, slotY, slotSize, slotSize, 'rgba(18, 6, 9, 0.92)', item ? item.color : 'rgba(255, 140, 80, 0.35)', s === 0 && item ? 2.5 : 1.5);
         if (item) {
           ctx.fillStyle = item.color; ctx.font = 'bold 12px sans-serif';
           ctx.fillText(item.label, sx + slotSize * 0.5, slotY + slotSize * 0.5 + 1);
@@ -787,23 +807,22 @@
       ctx.textBaseline = 'alphabetic';
 
       if (inventory.length) {
-        ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = 'bold 8.5px sans-serif'; ctx.textAlign = 'right';
-        ctx.fillText('NEXT [SPC / W / ↑] ►', startSlotX - 6, slotY + 16);
+        ctx.fillStyle = 'rgba(255, 225, 180, 0.72)'; ctx.font = 'bold 8.5px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText('NEXT [SPC / W / I] ►', startSlotX - 6, slotY + 16);
       }
-      ctx.fillStyle = atkCount > 0 ? '#ff6a00' : 'rgba(136, 136, 170, 0.45)';
+      ctx.fillStyle = atkCount > 0 ? '#ff6a00' : 'rgba(200, 140, 120, 0.45)';
       ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText(`ATK: ${atkCount}`, startSlotX + totalInvW + 12, slotY + 16);
 
       if (gameStarted && !gameOver && !gameWon && !isPaused && startHint > 0) {
-        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.55, (startHint / 60) * 0.55)})`;
+        ctx.fillStyle = `rgba(255, 230, 190, ${Math.min(0.65, (startHint / 60) * 0.65)})`;
         ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('Press  E  or  /  to Pause & View Rules', W / 2, LOCKED_Y - 38);
+        ctx.fillText('Press  E  or  U  to Pause & View Rules', W / 2, LOCKED_Y - 38);
       }
 
-      // Photorealistic Atmosphere: Searchlights, Sky-Traffic, Rain & Additive Bloom
       ctx.save(); ctx.globalCompositeOperation = 'screen';
-      [[W * 0.25 + Math.sin(beamAngle) * 90, 95, -25, '0, 243, 255, 0.05'],
-       [W * 0.75 + Math.cos(beamAngle * 0.8) * 85, 25, -95, bossActive ? '255, 0, 85, 0.08' : '200, 75, 255, 0.05']].forEach(([bx, ox1, ox2, col]) => {
+      [[W * 0.25 + Math.sin(beamAngle) * 90, 95, -25, '255, 106, 0, 0.08'],
+       [W * 0.75 + Math.cos(beamAngle * 0.8) * 85, 25, -95, bossActive ? '255, 30, 66, 0.12' : '255, 174, 0, 0.07']].forEach(([bx, ox1, ox2, col]) => {
         const bg = ctx.createLinearGradient(bx, H, bx + (ox1 + ox2) * 0.5, 0);
         bg.addColorStop(0, `rgba(${col})`); bg.addColorStop(1, 'rgba(0,0,0,0)');
         drawPoly([[bx - 12, H], [bx + 12, H], [bx + ox1, 0], [bx + ox2, 0]], bg);
@@ -812,81 +831,83 @@
 
       traffic.forEach(t => {
         const w = 10 * t.s;
-        rect(t.x - w, t.y - 1, w * 2, 3, t.vx > 0 ? 'rgba(0,243,255,0.16)' : 'rgba(255,0,85,0.18)');
-        rect(t.vx > 0 ? t.x + w - 2 : t.x - w, t.y, 2, 1.5, t.vx > 0 ? 'rgba(200,250,255,0.5)' : 'rgba(255,90,140,0.5)');
+        rect(t.x - w, t.y - 1, w * 2, 3, t.vx > 0 ? 'rgba(255, 174, 0, 0.22)' : 'rgba(255, 42, 75, 0.24)');
+        rect(t.vx > 0 ? t.x + w - 2 : t.x - w, t.y, 2, 1.5, t.vx > 0 ? 'rgba(255, 240, 180, 0.65)' : 'rgba(255, 100, 120, 0.65)');
       });
 
-      ctx.lineWidth = 1;
-      rain.forEach(r => {
-        ctx.strokeStyle = r.cyan ? `rgba(0,243,255,${r.a})` : `rgba(200,190,255,${r.a * 0.75})`;
-        ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 2.5, r.y + r.len); ctx.stroke();
+      embers.forEach(em => {
+        circ(em.x, em.y, em.r, em.gold ? `rgba(255, 210, 70, ${em.a})` : `rgba(255, 85, 0, ${em.a * 0.85})`);
       });
 
       ctx.save(); ctx.globalCompositeOperation = 'screen';
       if (!gameOver && !gameWon) {
-        const pg = ctx.createRadialGradient(player.x, player.y, 2, player.x, player.y, 38);
-        pg.addColorStop(0, 'rgba(0,243,255,0.35)'); pg.addColorStop(0.5, 'rgba(0,243,255,0.1)'); pg.addColorStop(1, 'rgba(0,243,255,0)');
-        circ(player.x, player.y, 38, pg);
+        const pg = ctx.createRadialGradient(player.x, player.y, 2, player.x, player.y, 40);
+        pg.addColorStop(0, 'rgba(255, 174, 0, 0.42)'); pg.addColorStop(0.5, 'rgba(255, 68, 0, 0.14)'); pg.addColorStop(1, 'rgba(255, 0, 0, 0)');
+        circ(player.x, player.y, 40, pg);
 
-        const tg = ctx.createRadialGradient(player.x, LOCKED_Y, 1, player.x, LOCKED_Y, 44);
-        tg.addColorStop(0, 'rgba(0,243,255,0.45)'); tg.addColorStop(1, 'rgba(0,243,255,0)');
-        rect(player.x - 44, LOCKED_Y - 2, 88, 4, tg);
+        if (buffs.shield) {
+          const sg = ctx.createRadialGradient(player.x, player.y, 6, player.x, player.y, 34);
+          sg.addColorStop(0, 'rgba(255, 240, 153, 0.28)'); sg.addColorStop(0.6, 'rgba(255, 174, 0, 0.22)'); sg.addColorStop(1, 'rgba(255, 106, 0, 0)');
+          circ(player.x, player.y, 34, sg);
+        }
 
-        trail.forEach(tr => circ(tr.x, tr.y, player.radius * 0.85, `rgba(0,243,255,${tr.a * 0.65})`));
+        const tg = ctx.createRadialGradient(player.x, LOCKED_Y, 1, player.x, LOCKED_Y, 46);
+        tg.addColorStop(0, 'rgba(255, 174, 0, 0.5)'); tg.addColorStop(1, 'rgba(255, 68, 0, 0)');
+        rect(player.x - 46, LOCKED_Y - 2, 92, 4, tg);
+
+        trail.forEach(tr => circ(tr.x, tr.y, player.radius * 0.85, `rgba(255, 140, 0, ${tr.a * 0.72})`));
       }
       if (bossActive && boss) {
         const bx = boss.x + boss.width * 0.5, by = boss.y + boss.height * 0.5;
-        const bg = ctx.createRadialGradient(bx, by, 8, bx, by, 95);
-        bg.addColorStop(0, 'rgba(0,243,255,0.25)'); bg.addColorStop(0.45, 'rgba(200,75,255,0.14)'); bg.addColorStop(1, 'rgba(255,0,85,0)');
-        circ(bx, by, 95, bg);
+        const bg = ctx.createRadialGradient(bx, by, 8, bx, by, 105);
+        bg.addColorStop(0, 'rgba(255, 174, 0, 0.3)'); bg.addColorStop(0.45, 'rgba(255, 42, 75, 0.18)'); bg.addColorStop(1, 'rgba(255, 0, 0, 0)');
+        circ(bx, by, 105, bg);
       }
       ctx.restore();
 
-      const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, 165, W * 0.5, H * 0.5, 340);
-      vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, bossActive ? 'rgba(35,5,25,0.42)' : 'rgba(4,4,10,0.42)');
+      const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, 160, W * 0.5, H * 0.5, 340);
+      vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, bossActive ? 'rgba(48, 4, 12, 0.48)' : 'rgba(8, 2, 4, 0.45)');
       rect(0, 0, W, H, vig);
-      // =====================================================================
-      // SECTION 10: UNPAUSE COUNTDOWN, PAUSE MENU & MAIN GAME LOOP
-      // =====================================================================
+
       if (resumeTimer > 0 && gameStarted && !gameOver && !gameWon && !isPaused) {
         rect(W * 0.5 - 115, H * 0.5 - 32, 230, 56, 'rgba(13, 13, 21, 0.10)');
-        ctx.fillStyle = '#00f3ff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffae00'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('GET READY', W / 2, H / 2 - 11);
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px sans-serif';
         ctx.fillText(`${Math.ceil(resumeTimer / 60)}`, W / 2, H / 2 + 14);
       }
 
       if (isPaused && gameStarted && !gameOver && !gameWon) {
-        rect(0, 0, W, H, 'rgba(13, 13, 21, 0.94)');
-        rect(22, 32, W - 44, H - 64, null, '#00f3ff', 2);
+        rect(0, 0, W, H, 'rgba(14, 4, 7, 0.94)');
+        rect(22, 32, W - 44, H - 64, null, '#ff6a00', 2);
 
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('PAUSED', W / 2, 68);
-        ctx.fillStyle = '#00f3ff'; ctx.font = 'bold 13px sans-serif';
+        ctx.fillStyle = '#ffae00'; ctx.font = 'bold 13px sans-serif';
         ctx.fillText(`SCORE: ${score}  |  WAVE: ${wave}  |  BOSS HP: ${bossHp}/${BOSS_MAX_HP}`, W / 2, 92);
 
-        ctx.fillStyle = '#8888aa'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = '#b89494'; ctx.font = 'bold 11px sans-serif';
         ctx.fillText('RULES: Press SPACE, W, or ↑ to use items (stacks time).', W / 2, 114);
         ctx.fillText('ATK orbs auto-fire after boss phase (10 hits to win).', W / 2, 129);
 
         [
           ['ATK', '#ff6a00', 'BOSS MISSILE', 'Max 2/wave; auto-fires after boss (1 dmg)'],
-          ['S',   '#00f3ff', 'SHIELD',       'Blocks 1 fatal hit & clears nearby threats'],
-          ['T',   '#c84bff', 'SLOW-MO',      'Slows blocks & boss shots by 50% (+6s)'],
-          ['M',   '#00ff88', 'MINI',         'Shrinks your hitbox in half (+7s)'],
-          ['2X',  '#ffd700', '2X PTS',       'Doubles all points earned (+8s)'],
-          ['▲',   '#ff0055', 'WALL SPIKES',  'Extend if camping walls; grow on boss']
+          ['S',   '#ffae00', 'SHIELD',       'Blocks 1 fatal hit & clears nearby threats'],
+          ['T',   '#ff2a4b', 'SLOW-MO',      'Slows blocks & boss shots by 50% (+6s)'],
+          ['M',   '#fff099', 'MINI',         'Shrinks your hitbox in half (+7s)'],
+          ['2X',  '#ffd000', '2X PTS',       'Doubles all points earned (+8s)'],
+          ['▲',   '#ff5500', 'WALL SPIKES',  'Extend if camping walls; grow on boss']
         ].forEach(([badge, color, title, desc], i) => {
           const y = 166 + i * 42;
-          circ(56, y - 4, 13, '#13131f', color, 2);
+          circ(56, y - 4, 13, '#170508', color, 2);
           ctx.fillStyle = color; ctx.font = badge === 'ATK' ? 'bold 8px sans-serif' : 'bold 11px sans-serif';
           ctx.textAlign = 'center'; ctx.fillText(badge, 56, y);
 
           ctx.textAlign = 'left'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(title, 78, y - 5);
-          ctx.fillStyle = '#ccccdd'; ctx.font = '11px sans-serif'; ctx.fillText(desc, 78, y + 9);
+          ctx.fillStyle = '#e6cccc'; ctx.font = '11px sans-serif'; ctx.fillText(desc, 78, y + 9);
         });
 
-        ctx.fillStyle = '#00f3ff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffae00'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('Press  E  or  /  to Resume', W / 2, H - 48);
       }
 
@@ -906,5 +927,143 @@
     renderSkyline(0);
     draw();
   </script>
+<!-- ======================================================================= -->
+<!-- SECTION 11: ADD-ON — SOLAR SOVEREIGN BOSS & HIT-FLASH HEALTH BAR        -->
+<!-- ======================================================================= -->
+<script>
+  (() => {
+    if (window._solarWrapped) return;
+    window._solarWrapped = true;
+    const _baseDraw = draw;
+    draw = function () {
+      const wasBossActive = bossActive;
+      bossActive = false;
+      _baseDraw();
+      bossActive = wasBossActive;
+      if (!bossActive || !boss || isPaused) return;
+
+      ctx.save();
+      if (shakeTimer > 0) ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+
+      const cx = boss.x + boss.width * 0.5, cy = boss.y + boss.height * 0.5;
+      const pulse = Math.sin(pulseTick) * 2.2, fl = 14 + Math.sin(pulseTick * 5.2) * 5, flash = bossFlash > 0;
+
+      // 1. Sweeping Central Solar-Plasma Beam
+      if (boss.beam > 0 && !bossRetreating && !bossFiring) {
+        const isFiring = boss.beam <= 50, beamW = 14 + Math.min(6, (wave - 2) * 2);
+        if (!isFiring) {
+          const warnAlpha = 0.25 + Math.sin(pulseTick * 8) * 0.2;
+          ctx.strokeStyle = `rgba(255, 42, 75, ${warnAlpha + 0.35})`;
+          ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+          ctx.beginPath(); ctx.moveTo(cx, cy + 12); ctx.lineTo(cx, H); ctx.stroke(); ctx.setLineDash([]);
+          rect(cx - beamW * 0.5, cy + 12, beamW, H - cy, `rgba(255, 85, 0, ${warnAlpha * 0.38})`);
+        } else {
+          const bp = Math.sin(pulseTick * 10) * 2.5;
+          rect(cx - beamW * 0.85 - bp, cy + 12, beamW * 1.7 + bp * 2, H - cy, 'rgba(255, 42, 75, 0.42)');
+          rect(cx - beamW * 0.45, cy + 12, beamW * 0.9, H - cy, '#ff8c00');
+          rect(cx - beamW * 0.2, cy + 12, beamW * 0.4, H - cy, '#fff7cc');
+          circ(cx, LOCKED_Y, beamW * 0.9 + bp, 'rgba(255, 174, 0, 0.65)');
+        }
+      }
+
+      // 2. Counter-Rotating Arcane Solar Halo Ring
+      ctx.save(); ctx.translate(cx, cy - 2); ctx.rotate(-pulseTick * 0.45);
+      circ(0, 0, 44, null, 'rgba(255, 174, 0, 0.32)', 1.5);
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        drawPoly([[Math.cos(a) * 40, Math.sin(a) * 40], [Math.cos(a + 0.14) * 51, Math.sin(a + 0.14) * 51], [Math.cos(a - 0.14) * 51, Math.sin(a - 0.14) * 51]], '#ffae00');
+      }
+      ctx.restore();
+
+      // 3. Dorsal Thrusters & Forward-Swept Seraphic Crown Wing-Blades
+      [-34, -14, 14, 34].forEach((tx, idx) => {
+        const out = idx === 0 || idx === 3, f = (out ? fl * 0.8 : fl) + 5, nw = out ? 6 : 8;
+        drawPoly([[cx + tx - nw * 0.6, boss.y + 2], [cx + tx, boss.y - f - 6], [cx + tx + nw * 0.6, boss.y + 2]], 'rgba(255, 106, 0, 0.8)');
+        drawPoly([[cx + tx - nw * 0.28, boss.y + 2], [cx + tx, boss.y - f * 0.55], [cx + tx + nw * 0.28, boss.y + 2]], '#fff7cc');
+      });
+
+      [-1, 1].forEach(d => {
+        const wg = ctx.createLinearGradient(cx + d * 42, boss.y + 8, cx + d * 96, boss.y + 54);
+        wg.addColorStop(0, flash ? '#ffffff' : '#3a0e16'); wg.addColorStop(1, '#120306');
+        drawPoly([[cx + d * 42, boss.y + 8], [cx + d * 88, boss.y + 18], [cx + d * 96, boss.y + 52], [cx + d * 78, boss.y + 38], [cx + d * 54, boss.y + 48]], wg, '#ffae00', 1.6);
+        drawPoly([[cx + d * 50, boss.y + 16], [cx + d * 80, boss.y + 23], [cx + d * 62, boss.y + 38]], '#52141e', '#ff2a4b', 1);
+        circ(cx + d * 92, boss.y + 49, 2.5, '#fff3b0');
+      });
+
+      // 4. Sculpted Obsidian Citadel Hull, Siege Rail-Cannons & Diamond Core
+      const hg = ctx.createLinearGradient(boss.x, boss.y - 8, boss.x, boss.y + boss.height + 8);
+      hg.addColorStop(0, flash ? '#ffffff' : '#521520'); hg.addColorStop(0.5, flash ? '#ffae00' : '#26080e'); hg.addColorStop(1, '#0d0204');
+      drawPoly([[cx - 24, boss.y - 8], [cx, boss.y - 14], [cx + 24, boss.y - 8], [cx + 56, boss.y + 14], [cx + 46, boss.y + 48], [cx + 18, boss.y + 44], [cx, boss.y + 58], [cx - 18, boss.y + 44], [cx - 46, boss.y + 48], [cx - 56, boss.y + 14]], hg, '#ff6a00', 1.8);
+      drawPoly([[cx, boss.y - 6], [cx + 28, boss.y + 18], [cx, boss.y + 42], [cx - 28, boss.y + 18]], '#160408', '#ffae00', 1.2);
+      [-28, -22, 22, 28].forEach(vx => rect(cx + vx - 1.5, boss.y + 24, 3, 12, '#ff2a4b'));
+
+      [-38, 38].forEach(gx => {
+        rect(cx + gx - 7, boss.y + 42, 14, 14, '#1a0408', '#ffae00', 1.3);
+        rect(cx + gx - 3, boss.y + 52, 6, 6, '#ff2a4b'); rect(cx + gx - 1.5, boss.y + 54, 3, 4, '#fff7cc');
+      });
+
+      const cr = 13 + pulse * 0.6;
+      drawPoly([[cx, cy - cr - 4], [cx + cr + 4, cy], [cx, cy + cr + 4], [cx - cr - 4, cy]], 'rgba(255, 106, 0, 0.35)', '#ffae00', 1.5);
+      drawPoly([[cx, cy - cr], [cx + cr, cy], [cx, cy + cr], [cx - cr, cy]], '#ff6a00');
+      drawPoly([[cx, cy - 6], [cx + 6, cy], [cx, cy + 6], [cx - 6, cy]], '#fff7cc');
+
+      for (let d = 0; d < 3; d++) {
+        const a = pulseTick * 0.8 + (d * Math.PI * 2) / 3, ox = cx + Math.cos(a) * 92, oy = cy + Math.sin(a) * 16;
+        drawPoly([[ox, oy - 8], [ox + 6, oy], [ox, oy + 8], [ox - 6, oy]], '#290a0f', '#ffae00', 1.4);
+        circ(ox, oy, 2, '#fff7cc');
+      }
+
+      // 5. Hit-Flash Boss Health Bar & Incoming Banner
+      if (!bossRetreating && boss.y >= boss.targetY - 2) {
+        const barW = 260, barX = 70, barY = 18, segGap = 2, segW = (barW - segGap * (BOSS_MAX_HP - 1)) / BOSS_MAX_HP;
+        rect(barX - 4, barY - 14, barW + 8, 31, 'rgba(16, 5, 8, 0.88)', 'rgba(255, 106, 0, 0.35)', 1);
+        ctx.fillStyle = flash ? '#ffd000' : '#fff3d6'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`SOLAR SOVEREIGN (MK-${wave})  •  ${bossHp} / ${BOSS_MAX_HP} HP`, W * 0.5, barY - 4);
+        for (let i = 0; i < BOSS_MAX_HP; i++) {
+          const col = i < bossHp ? (flash ? '#ffd000' : '#ff2a4b') : (i === bossHp && flash ? '#ffffff' : '#290a10');
+          rect(barX + i * (segW + segGap), barY, segW, 8, col);
+        }
+        if (!bossFiring) rect(barX, barY + 11, barW * (Math.max(0, bossEndScore - score) / BOSS_PTS), 3, '#ffae00');
+      }
+
+      if (bossBanner > 0) {
+        ctx.globalAlpha = Math.min(1, bossBanner / 35);
+        ctx.fillStyle = '#ffae00'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`WAVE ${wave} BOSS INCOMING!`, W / 2, H / 2);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+    };
+  })();
+</script>
+<!-- ======================================================================= -->
+<!-- SECTION 12: ADD-ON — AUTO-HIDE CURSOR DURING ACTIVE GAMEPLAY            -->
+<!-- ======================================================================= -->
+<script>
+  (() => {
+    if (window._cursorWrapped) return;
+    window._cursorWrapped = true;
+
+    const updateCursor = () => {
+      const playing = gameStarted && !gameOver && !gameWon && !isPaused;
+      const style = playing ? 'none' : 'default';
+      if (document.body.style.cursor !== style) {
+        document.body.style.cursor = style;
+        canvas.style.cursor = style;
+      }
+    };
+
+    const _baseLoop = loop;
+    loop = function (timestamp) {
+      updateCursor();
+      _baseLoop(timestamp);
+      updateCursor();
+    };
+
+    window.addEventListener('keydown', () => setTimeout(updateCursor, 0));
+    updateCursor();
+  })();
+</script>
 </body>
 </html>
