@@ -76,7 +76,7 @@
         <h4>GAME RULES</h4>
         <ul>
           <li>Move with <b>A / D</b> or <b>J / L</b>. Avoid wall spikes!</li>
-          <li><b>Boss Fight:</b> Appears every <b>100 pts</b> for <b>100 pts</b> (1 pt / 0.25s).</li>
+          <li><b>Boss Fight:</b> Appears every <b>100 pts</b> for <b>50 pts</b> (1 pt / 0.25s).</li>
           <li>Collect <b class="orange">[ATK]</b> orbs (max 2 per wave). They auto-fire at the end of a boss fight!</li>
           <li>The boss has <b class="pink">10 HP</b> (persists between fights). Deal 10 hits to win!</li>
           <li>Press <b>SPACE</b>, <b>W</b>, or <b>I</b> to use queued utility items (stacks time).</li>
@@ -108,7 +108,7 @@
     const $ = id => document.getElementById(id);
     const canvas = $('gameCanvas'), ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     const W = canvas.width, H = canvas.height, LOCKED_Y = H - 62, BASE_RADIUS = 12, TILE_H = 6000;
-    const MAX_INV = 3, NORMAL_PTS = 100, BOSS_PTS = 100, BOSS_MAX_HP = 10;
+    const MAX_INV = 3, NORMAL_PTS = 100, BOSS_PTS = 50, BOSS_MAX_HP = 10;
 
     const CONFIG = { playerSpeed: 6.4, baseSpeed: 3.0, speedVar: 2.4, spawnRate: 0.055, ramp: 0.0005, minSz: 16, maxSz: 38 };
     const UTILITIES = [
